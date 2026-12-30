@@ -1,0 +1,210 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator account mapped by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["super_admin", "editor"] },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "UpcomingRelease": {
+      "title": "UpcomingRelease",
+      "description": "Upcoming music release with countdown date and streaming/pre-save URLs.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 160 },
+        "coverUrl": { "type": "string", "maxLength": 1000 },
+        "label": { "type": "string", "maxLength": 60 },
+        "releaseDate": { "type": "string", "maxLength": 64 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "preSaveUrl": { "type": "string", "maxLength": 1000 },
+        "spotifyUrl": { "type": "string", "maxLength": 1000 },
+        "youtubeUrl": { "type": "string", "maxLength": 1000 },
+        "appleMusicUrl": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "title", "label", "status", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "ReleasedTrack": {
+      "title": "ReleasedTrack",
+      "description": "Published or draft released music track in the DAVIAN G catalogue.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 160 },
+        "artist": { "type": "string", "maxLength": 160 },
+        "coverUrl": { "type": "string", "maxLength": 1000 },
+        "artworkVariant": { "type": "string", "maxLength": 40 },
+        "releaseDate": { "type": "string", "maxLength": 64 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "spotifyUrl": { "type": "string", "maxLength": 1000 },
+        "appleMusicUrl": { "type": "string", "maxLength": 1000 },
+        "youtubeUrl": { "type": "string", "maxLength": 1000 },
+        "soundcloudUrl": { "type": "string", "maxLength": 1000 },
+        "smartLinkUrl": { "type": "string", "maxLength": 1000 },
+        "previewAudioUrl": { "type": "string", "maxLength": 1000 },
+        "genre": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] },
+        "sortOrder": { "type": "number" },
+        "featured": { "type": "boolean" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "title", "artist", "status", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "StoreProduct": {
+      "title": "StoreProduct",
+      "description": "Digital sample pack, one-shot, drum kit, or melodic pack product.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "enum": ["Sample Packs", "One-Shots", "Drum Sounds", "Melodic Sounds", "Future Products"] },
+        "priceUsd": { "type": "number" },
+        "shortDescription": { "type": "string", "maxLength": 400 },
+        "description": { "type": "string", "maxLength": 3000 },
+        "coverUrl": { "type": "string", "maxLength": 1000 },
+        "previewAudioUrl": { "type": "string", "maxLength": 1000 },
+        "privateFileId": { "type": "string", "maxLength": 200 },
+        "fileFormat": { "type": "string", "maxLength": 120 },
+        "sampleCount": { "type": "number" },
+        "contents": { "type": "string", "maxLength": 2000 },
+        "licenseInfo": { "type": "string", "maxLength": 1200 },
+        "available": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] },
+        "featured": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "slug", "title", "category", "priceUsd", "status", "available", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "SocialLink": {
+      "title": "SocialLink",
+      "description": "Official artist social media profile link.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "platform": { "type": "string", "maxLength": 80 },
+        "handle": { "type": "string", "maxLength": 120 },
+        "url": { "type": "string", "maxLength": 1000 },
+        "iconKey": { "type": "string", "maxLength": 40 },
+        "enabled": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "platform", "url", "enabled", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global website configuration and hero copy.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "maxLength": 80 },
+        "tagline": { "type": "string", "maxLength": 240 },
+        "heroSubtitle": { "type": "string", "maxLength": 600 },
+        "logoUrl": { "type": "string", "maxLength": 1000 },
+        "faviconUrl": { "type": "string", "maxLength": 1000 },
+        "introEnabled": { "type": "boolean" },
+        "seoTitle": { "type": "string", "maxLength": 160 },
+        "seoDescription": { "type": "string", "maxLength": 320 },
+        "footerText": { "type": "string", "maxLength": 240 },
+        "refundPolicy": { "type": "string", "maxLength": 2000 },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["brandName", "tagline", "introEnabled", "updatedAt"]
+    },
+    "ArtistProfile": {
+      "title": "ArtistProfile",
+      "description": "DAVIAN G artist biography, musical identity, creative vision, and studio imagery.",
+      "type": "object",
+      "properties": {
+        "heading": { "type": "string", "maxLength": 160 },
+        "subHeading": { "type": "string", "maxLength": 240 },
+        "biography": { "type": "string", "maxLength": 4000 },
+        "musicalIdentity": { "type": "string", "maxLength": 2000 },
+        "creativeVision": { "type": "string", "maxLength": 2000 },
+        "artisticPhilosophy": { "type": "string", "maxLength": 2000 },
+        "photoUrl": { "type": "string", "maxLength": 1000 },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["heading", "biography", "updatedAt"]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Metadata record for public uploaded media assets (never private ZIP products).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "filename": { "type": "string", "maxLength": 200 },
+        "url": { "type": "string", "maxLength": 1000 },
+        "mimeType": { "type": "string", "maxLength": 120 },
+        "sizeBytes": { "type": "number" },
+        "category": { "type": "string", "enum": ["logo", "artwork", "artist", "product", "preview"] },
+        "uploadedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "filename", "url", "mimeType", "sizeBytes", "category", "uploadedBy", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative action log.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 200 },
+        "action": { "type": "string", "maxLength": 120 },
+        "target": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "actorUid", "actorEmail", "action", "target", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin records gated by UID."
+    },
+    "/upcomingReleases/{releaseId}": {
+      "schema": { "$ref": "#/entities/UpcomingRelease" },
+      "description": "Upcoming music releases (Reflections, Revenant, future drops)."
+    },
+    "/releasedMusic/{trackId}": {
+      "schema": { "$ref": "#/entities/ReleasedTrack" },
+      "description": "Released music catalogue (14 confirmed tracks plus future additions)."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/StoreProduct" },
+      "description": "Digital sample packs and one-shot store products."
+    },
+    "/socialLinks/{linkId}": {
+      "schema": { "$ref": "#/entities/SocialLink" },
+      "description": "Official artist social media links."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Global site settings ('site') and artist biography ('artist')."
+    },
+    "/mediaAssets/{assetId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Public media asset registry (excludes private downloadable ZIPs)."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable admin audit logs."
+    }
+  }
+}

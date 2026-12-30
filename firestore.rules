@@ -1,0 +1,329 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Core Primitives ----------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOptString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isSafeUrl(url) {
+      return url == '' || (url is string && url.size() <= 1000 && (url.matches('^https://.*') || url.matches('^http://.*') || url.matches('^/.*')));
+    }
+
+    function isOptUrl(data, field) {
+      return !(field in data) || isSafeUrl(data[field]);
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'mrgarwa017@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // ---------- Validation Blueprints ----------
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'role', 'displayName', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() <= 200 &&
+        data.role in ['super_admin', 'editor'] &&
+        isOptString(data, 'displayName', 120) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidUpcoming(data) {
+      return data.keys().hasAll(['id', 'title', 'label', 'status', 'sortOrder', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'id', 'title', 'coverUrl', 'label', 'releaseDate', 'description',
+          'preSaveUrl', 'spotifyUrl', 'youtubeUrl', 'appleMusicUrl',
+          'status', 'sortOrder', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.label is string && data.label.size() <= 60 &&
+        isOptUrl(data, 'coverUrl') &&
+        isOptString(data, 'releaseDate', 64) &&
+        isOptString(data, 'description', 2000) &&
+        isOptUrl(data, 'preSaveUrl') &&
+        isOptUrl(data, 'spotifyUrl') &&
+        isOptUrl(data, 'youtubeUrl') &&
+        isOptUrl(data, 'appleMusicUrl') &&
+        data.status in ['draft', 'published', 'archived'] &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTrack(data) {
+      return data.keys().hasAll(['id', 'title', 'artist', 'status', 'sortOrder', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'id', 'title', 'artist', 'coverUrl', 'artworkVariant', 'releaseDate',
+          'description', 'spotifyUrl', 'appleMusicUrl', 'youtubeUrl',
+          'soundcloudUrl', 'smartLinkUrl', 'previewAudioUrl', 'genre',
+          'status', 'sortOrder', 'featured', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.artist is string && data.artist.size() >= 1 && data.artist.size() <= 160 &&
+        isOptUrl(data, 'coverUrl') &&
+        isOptString(data, 'artworkVariant', 40) &&
+        isOptString(data, 'releaseDate', 64) &&
+        isOptString(data, 'description', 2000) &&
+        isOptUrl(data, 'spotifyUrl') &&
+        isOptUrl(data, 'appleMusicUrl') &&
+        isOptUrl(data, 'youtubeUrl') &&
+        isOptUrl(data, 'soundcloudUrl') &&
+        isOptUrl(data, 'smartLinkUrl') &&
+        isOptUrl(data, 'previewAudioUrl') &&
+        isOptString(data, 'genre', 80) &&
+        (!( 'featured' in data) || data.featured is bool) &&
+        data.status in ['draft', 'published', 'archived'] &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll(['id', 'slug', 'title', 'category', 'priceUsd', 'status', 'available', 'sortOrder', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'id', 'slug', 'title', 'category', 'priceUsd', 'shortDescription',
+          'description', 'coverUrl', 'previewAudioUrl', 'privateFileId',
+          'fileFormat', 'sampleCount', 'contents', 'licenseInfo',
+          'available', 'status', 'featured', 'sortOrder', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.slug) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.category in ['Sample Packs', 'One-Shots', 'Drum Sounds', 'Melodic Sounds', 'Future Products'] &&
+        data.priceUsd is number && data.priceUsd >= 0 && data.priceUsd <= 10000 &&
+        isOptString(data, 'shortDescription', 400) &&
+        isOptString(data, 'description', 3000) &&
+        isOptUrl(data, 'coverUrl') &&
+        isOptUrl(data, 'previewAudioUrl') &&
+        isOptString(data, 'privateFileId', 200) &&
+        isOptString(data, 'fileFormat', 120) &&
+        (!('sampleCount' in data) || (data.sampleCount is number && data.sampleCount >= 0 && data.sampleCount <= 100000)) &&
+        isOptString(data, 'contents', 2000) &&
+        isOptString(data, 'licenseInfo', 1200) &&
+        data.available is bool &&
+        (!('featured' in data) || data.featured is bool) &&
+        data.status in ['draft', 'published', 'archived'] &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSocialLink(data) {
+      return data.keys().hasAll(['id', 'platform', 'url', 'enabled', 'sortOrder', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'id', 'platform', 'handle', 'url', 'iconKey',
+          'enabled', 'sortOrder', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.platform is string && data.platform.size() >= 1 && data.platform.size() <= 80 &&
+        isOptString(data, 'handle', 120) &&
+        isSafeUrl(data.url) && data.url.size() >= 1 &&
+        isOptString(data, 'iconKey', 40) &&
+        data.enabled is bool &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll(['brandName', 'tagline', 'introEnabled', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'brandName', 'tagline', 'heroSubtitle', 'logoUrl', 'faviconUrl',
+          'introEnabled', 'seoTitle', 'seoDescription', 'footerText',
+          'refundPolicy', 'updatedAt'
+        ]) &&
+        data.brandName is string && data.brandName.size() >= 1 && data.brandName.size() <= 80 &&
+        data.tagline is string && data.tagline.size() <= 240 &&
+        isOptString(data, 'heroSubtitle', 600) &&
+        isOptUrl(data, 'logoUrl') &&
+        isOptUrl(data, 'faviconUrl') &&
+        data.introEnabled is bool &&
+        isOptString(data, 'seoTitle', 160) &&
+        isOptString(data, 'seoDescription', 320) &&
+        isOptString(data, 'footerText', 240) &&
+        isOptString(data, 'refundPolicy', 2000) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidArtistProfile(data) {
+      return data.keys().hasAll(['heading', 'biography', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'heading', 'subHeading', 'biography', 'musicalIdentity',
+          'creativeVision', 'artisticPhilosophy', 'photoUrl', 'updatedAt'
+        ]) &&
+        data.heading is string && data.heading.size() >= 1 && data.heading.size() <= 160 &&
+        isOptString(data, 'subHeading', 240) &&
+        data.biography is string && data.biography.size() <= 4000 &&
+        isOptString(data, 'musicalIdentity', 2000) &&
+        isOptString(data, 'creativeVision', 2000) &&
+        isOptString(data, 'artisticPhilosophy', 2000) &&
+        isOptUrl(data, 'photoUrl') &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMediaAsset(data) {
+      return data.keys().hasAll(['id', 'filename', 'url', 'mimeType', 'sizeBytes', 'category', 'uploadedBy', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'filename', 'url', 'mimeType', 'sizeBytes', 'category', 'uploadedBy', 'createdAt']) &&
+        isValidId(data.id) &&
+        data.filename is string && data.filename.size() >= 1 && data.filename.size() <= 200 &&
+        isSafeUrl(data.url) && data.url.size() >= 1 &&
+        data.mimeType is string && data.mimeType.size() <= 120 &&
+        data.sizeBytes is number && data.sizeBytes >= 0 && data.sizeBytes <= 52428800 &&
+        data.category in ['logo', 'artwork', 'artist', 'product', 'preview'] &&
+        data.uploadedBy == request.auth.uid &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['id', 'actorUid', 'actorEmail', 'action', 'target', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'actorUid', 'actorEmail', 'action', 'target', 'createdAt']) &&
+        isValidId(data.id) &&
+        data.actorUid == request.auth.uid &&
+        data.actorEmail == request.auth.token.email &&
+        data.action is string && data.action.size() >= 1 && data.action.size() <= 120 &&
+        data.target is string && data.target.size() <= 200 &&
+        data.createdAt is timestamp;
+    }
+
+    // ---------- Connection Check ----------
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // ---------- Admins ----------
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(userId) && isValidAdminUser(incoming()) && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(userId) && isValidAdminUser(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['role', 'displayName']);
+      allow delete: if isAdmin() && isValidId(userId) && request.auth.uid != userId;
+    }
+
+    // ---------- Upcoming Releases ----------
+    match /upcomingReleases/{releaseId} {
+      allow get: if isValidId(releaseId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create: if isAdmin() && isValidId(releaseId) && isValidUpcoming(incoming()) &&
+        incoming().id == releaseId && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(releaseId) && isValidUpcoming(incoming()) &&
+        incoming().id == existing().id && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'coverUrl', 'label', 'releaseDate', 'description',
+          'preSaveUrl', 'spotifyUrl', 'youtubeUrl', 'appleMusicUrl',
+          'status', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(releaseId);
+    }
+
+    // ---------- Released Music ----------
+    match /releasedMusic/{trackId} {
+      allow get: if isValidId(trackId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create: if isAdmin() && isValidId(trackId) && isValidTrack(incoming()) &&
+        incoming().id == trackId && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(trackId) && isValidTrack(incoming()) &&
+        incoming().id == existing().id && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'artist', 'coverUrl', 'artworkVariant', 'releaseDate',
+          'description', 'spotifyUrl', 'appleMusicUrl', 'youtubeUrl',
+          'soundcloudUrl', 'smartLinkUrl', 'previewAudioUrl', 'genre',
+          'status', 'sortOrder', 'featured', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(trackId);
+    }
+
+    // ---------- Store Products ----------
+    match /products/{productId} {
+      allow get: if isValidId(productId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create: if isAdmin() && isValidId(productId) && isValidProduct(incoming()) &&
+        incoming().id == productId && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(productId) && isValidProduct(incoming()) &&
+        incoming().id == existing().id && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'title', 'category', 'priceUsd', 'shortDescription',
+          'description', 'coverUrl', 'previewAudioUrl', 'privateFileId',
+          'fileFormat', 'sampleCount', 'contents', 'licenseInfo',
+          'available', 'status', 'featured', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    // ---------- Social Links ----------
+    match /socialLinks/{linkId} {
+      allow get: if isValidId(linkId) && (existing().enabled == true || isAdmin());
+      allow list: if existing().enabled == true || isAdmin();
+      allow create: if isAdmin() && isValidId(linkId) && isValidSocialLink(incoming()) &&
+        incoming().id == linkId && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(linkId) && isValidSocialLink(incoming()) &&
+        incoming().id == existing().id && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'platform', 'handle', 'url', 'iconKey', 'enabled', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(linkId);
+    }
+
+    // ---------- Settings ('site' & 'artist') ----------
+    match /settings/site {
+      allow get: if true;
+      allow create, update: if isAdmin() && isValidSiteSettings(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /settings/artist {
+      allow get: if true;
+      allow create, update: if isAdmin() && isValidArtistProfile(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // ---------- Media Assets (Public metadata registry, admin only) ----------
+    match /mediaAssets/{assetId} {
+      allow get: if isAdmin() && isValidId(assetId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(assetId) && isValidMediaAsset(incoming()) &&
+        incoming().id == assetId && incoming().createdAt == request.time;
+      allow delete: if isAdmin() && isValidId(assetId);
+      allow update: if false;
+    }
+
+    // ---------- Audit Logs (Immutable, admin only) ----------
+    match /auditLogs/{logId} {
+      allow get: if isAdmin() && isValidId(logId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(logId) && isValidAuditLog(incoming()) &&
+        incoming().id == logId && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+  }
+}

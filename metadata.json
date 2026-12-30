@@ -1,0 +1,6 @@
+{
+  "name": "DAVIAN G",
+  "description": "Welcome to the sonic universe of Davian G — official music releases, upcoming singles, digital sound packs, and artist platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

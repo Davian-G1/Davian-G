@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/downloads/
+Disallow: /api/orders
+
+Sitemap: https://www.daviang.com/sitemap.xml
